@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Session Card</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .game-card {
+            background: linear-gradient(135deg, #1A1A1A 0%, #252525 50%, #1E1E1E 100%);
+            border: 1px solid rgba(255, 106, 0, 0.15);
+            border-top: 2px solid;
+            border-image: linear-gradient(90deg, #FF6A00, #FF8533, #3B82F6, #8B5CF6, #FF6A00) 1;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -1px;
+            right: -1px;
+            height: 2px;
+            background: linear-gradient(90deg, #FF6A00, #FF8533, #3B82F6, #8B5CF6, #FF6A00);
+            border-radius: 12px 12px 0 0;
+            opacity: 0.8;
+            transition: opacity 0.4s ease;
+        }
+        
+        .game-card:hover {
+            border-color: rgba(255, 106, 0, 0.4);
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 106, 0, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transform: translateY(-3px);
+        }
+        
+        .game-card:hover::before {
+            opacity: 1;
+            box-shadow: 0 0 20px rgba(255, 106, 0, 0.3);
+        }
+        
+        .glow-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .glow-hover:hover {
+            box-shadow: 
+                0 0 25px rgba(59, 130, 246, 0.4),
+                0 8px 32px rgba(59, 130, 246, 0.2);
+            transform: translateY(-1px) scale(1.02);
+        }
+        
+        .tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 110%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 30, 30, 0.95);
+            color: #E5E7EB;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            z-index: 20;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+        
+        .tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: rgba(30, 30, 30, 0.95);
+        }
+        
+        .avatar-container:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+        
+        .avatar-container {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .avatar-container:hover {
+            transform: translateY(-3px);
+        }
+        
+        .avatar-container:hover .avatar {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .session-title {
+            background: linear-gradient(135deg, #FF6A00, #FF8533, #FFB366);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        
+        .player-count {
+            background: linear-gradient(135deg, rgba(255, 106, 0, 0.15), rgba(255, 106, 0, 0.08));
+            border: 1px solid rgba(255, 106, 0, 0.3);
+            border-radius: 16px;
+            padding: 4px 10px;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            transition: all 0.3s ease;
+        }
+        
+        .player-count:hover {
+            background: linear-gradient(135deg, rgba(255, 106, 0, 0.2), rgba(255, 106, 0, 0.1));
+            border-color: rgba(255, 106, 0, 0.4);
+        }
+        
+        .server-location {
+            font-weight: 500;
+            letter-spacing: 0.025em;
+            color: #D1D5DB;
+        }
+        
+        .host-name {
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            transition: all 0.3s ease;
+        }
+        
+        .host-name:hover {
+            color: #FF8533;
+        }
+        
+        .join-button {
+            background: linear-gradient(135deg, #3B82F6, #2563EB, #1D4ED8);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .join-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .join-button:hover::before {
+            left: 100%;
+        }
+        
+        .join-button:hover {
+            background: linear-gradient(135deg, #2563EB, #1D4ED8, #1E40AF);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .avatar {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .flag-container {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .flag-container:hover {
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-900 p-8 flex items-center justify-center min-h-screen">
+    <div class="w-[600px] h-[100px] game-card rounded-xl px-5 py-4 flex items-center gap-4">
+        <!-- Left Section: Session Info and Avatars -->
+        <div class="flex flex-col gap-3 flex-1">
+            <!-- Session Title and Player Count -->
+            <div class="flex items-center gap-4">
+                <span class="session-title text-sm">Competitive-Inferno</span>
+                <span class="text-[#FF6A00] text-sm player-count">18/20</span>
+            </div>
+            
+            <!-- Player Avatars Row -->
+            <div class="flex gap-1.5">
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-blue-300/50">
+                        A
+                    </div>
+                    <div class="tooltip">Alex_Pro</div>
+                </div>
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-red-300/50">
+                        M
+                    </div>
+                    <div class="tooltip">MaxKiller</div>
+                </div>
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-green-300/50">
+                        S
+                    </div>
+                    <div class="tooltip">ShadowX</div>
+                </div>
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-purple-300/50">
+                        L
+                    </div>
+                    <div class="tooltip">Luna_99</div>
+                </div>
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-yellow-300/50">
+                        R
+                    </div>
+                    <div class="tooltip">RageQuit</div>
+                </div>
+                <div class="avatar-container relative">
+                    <div class="avatar w-8 h-8 bg-gradient-to-br from-pink-400 to-pink-600 rounded-full flex items-center justify-center text-white text-xs font-bold border-2 border-pink-300/50">
+                        N
+                    </div>
+                    <div class="tooltip">NoobSlayer</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Center Section: Server Location and Flag -->
+        <div class="flex flex-col items-center justify-center gap-2 flex-1">
+            <span class="server-location text-xs">São Paulo</span>
+            <div class="flag-container">
+                <svg width="24" height="16" viewBox="0 0 24 16" class="rounded shadow-lg">
+                    <!-- Brazil Flag -->
+                    <rect width="24" height="16" fill="#009739"/>
+                    <polygon points="12,2 22,8 12,14 2,8" fill="#FEDD00"/>
+                    <circle cx="12" cy="8" r="3.5" fill="#012169"/>
+                    <path d="M9,6.5 Q12,5 15,6.5 Q12,9.5 9,6.5" fill="#FEDD00" stroke="#FEDD00" stroke-width="0.3"/>
+                </svg>
+            </div>
+        </div>
+        
+        <!-- Right Section: Host Name -->
+        <div class="mx-4">
+            <span class="host-name text-[#FF6A00] text-sm">Name GS</span>
+        </div>
+        
+        <!-- Far Right: Join Button -->
+        <button class="join-button text-white text-sm px-5 py-2.5 rounded-lg glow-hover">
+            🎮 Join
+        </button>
+    </div>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9876d37d725f03d2',t:'MTc1OTI2Nzg3NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+
